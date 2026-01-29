@@ -1,0 +1,127 @@
+bank:
+  name: "ICICI Bank"
+  code: "ICICI"
+  version: "v2"
+  baseUrl: "/api/icici/v2"
+  description: "Mock API for ICICI Bank integration testing"
+
+auth:
+  type: "apikey"
+  apiKeyHeader: "X-API-Key"
+  validApiKeys:
+    - "test-api-key-123"
+    - "demo-key-456"
+
+rateLimiting:
+  windowMs: 60000
+  maxRequests: 150
+
+endpoints:
+  - path: "/balance/inquiry"
+    method: "POST"
+    description: "Check account balance"
+    auth: true
+    requestSchema:
+      accountNumber: "string"
+      customerId: "string"
+    responseSchema:
+      status: "string"
+      data:
+        accountNumber: "string"
+        customerName: "string"
+        balance: "amount"
+        currency: "currency"
+        accountStatus:
+          type: "string"
+          enum: ["ACTIVE", "DORMANT", "FROZEN"]
+    mockData:
+      status: "SUCCESS"
+      data:
+        balance:
+          min: 10000
+          max: 1000000
+        currency: "INR"
+        accountStatus: "ACTIVE"
+    latency:
+      min: 150
+      max: 600
+
+  - path: "/transactions/history"
+    method: "POST"
+    description: "Fetch transaction history"
+    auth: true
+    requestSchema:
+      accountNumber: "string"
+      startDate: "string"
+      endDate: "string"
+      maxRecords: "number"
+    responseSchema:
+      status: "string"
+      totalRecords: "number"
+      transactions:
+        type: "array"
+    mockData:
+      status: "SUCCESS"
+      totalRecords: 15
+      transactions:
+        length: 15
+        itemSchema:
+          txnId: 
+            type: "sequence"
+            prefix: "ICICI"
+          txnDate: "date"
+          description: "string"
+          debitAmount: "amount"
+          creditAmount: "amount"
+          balanceAfterTxn: "amount"
+          referenceNumber: "uuid"
+    latency:
+      min: 200
+      max: 700
+
+  - path: "/payment/imps"
+    method: "POST"
+    description: "IMPS payment transfer"
+    auth: true
+    requestSchema:
+      beneficiaryAccount: "string"
+      beneficiaryIFSC: "string"
+      amount: "number"
+      remitterAccount: "string"
+      remarks: "string"
+    responseSchema:
+      status: 
+        type: "string"
+        enum: ["SUCCESS", "FAILED", "PENDING"]
+      txnRefNumber: "string"
+      bankRefNumber: "string"
+      amount: "number"
+      timestamp: "date"
+      message: "string"
+    mockData:
+      status: "SUCCESS"
+      txnRefNumber:
+        type: "sequence"
+        prefix: "IMPS"
+      bankRefNumber: "uuid"
+      message: "Transaction successful"
+    successRate: 0.97
+    latency:
+      min: 500
+      max: 1500
+
+  - path: "/upi/validate"
+    method: "POST"
+    description: "Validate UPI ID"
+    auth: true
+    requestSchema:
+      upiId: "string"
+    responseSchema:
+      valid: "boolean"
+      name: "string"
+      upiId: "string"
+    mockData:
+      valid: true
+    latency:
+      min: 100
+      max: 300

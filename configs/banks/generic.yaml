@@ -1,0 +1,138 @@
+bank:
+  name: "Generic Bank API"
+  code: "GENERIC"
+  version: "v1"
+  baseUrl: "/api/generic/v1"
+  description: "Generic mock banking API for testing - works with any bank structure"
+
+auth:
+  type: "jwt"
+  authHeader: "Authorization"
+  tokenExpiry: "2h"
+
+endpoints:
+  - path: "/auth/login"
+    method: "POST"
+    description: "Login and get JWT token"
+    auth: false
+    requestSchema:
+      username: "string"
+      password: "string"
+    responseSchema:
+      success: "boolean"
+      token: "string"
+      expiresIn: "number"
+    mockData:
+      success: true
+      expiresIn: 7200
+    latency:
+      min: 200
+      max: 500
+
+  - path: "/accounts"
+    method: "GET"
+    description: "Get all accounts for user"
+    auth: true
+    responseSchema:
+      accounts:
+        type: "array"
+    mockData:
+      accounts:
+        length: 3
+        itemSchema:
+          accountId: "uuid"
+          accountNumber: "accountNumber"
+          accountType: 
+            type: "string"
+            enum: ["SAVINGS", "CURRENT", "LOAN", "CREDIT_CARD"]
+          balance: 
+            min: 1000
+            max: 500000
+          currency: "INR"
+          status: "ACTIVE"
+    latency:
+      min: 100
+      max: 400
+
+  - path: "/accounts/:accountId/transactions"
+    method: "GET"
+    description: "Get transactions for an account"
+    auth: true
+    responseSchema:
+      accountId: "string"
+      transactions:
+        type: "array"
+    mockData:
+      transactions:
+        length: 20
+        itemSchema:
+          id: "uuid"
+          date: "date"
+          description: "string"
+          amount: 
+            min: 50
+            max: 100000
+          type:
+            type: "string"
+            enum: ["DEBIT", "CREDIT"]
+          category:
+            type: "string"
+            enum: ["FOOD", "TRANSPORT", "SHOPPING", "BILLS", "SALARY", "OTHER"]
+          merchant: "string"
+    latency:
+      min: 150
+      max: 600
+
+  - path: "/transfer"
+    method: "POST"
+    description: "Transfer money"
+    auth: true
+    requestSchema:
+      fromAccountId: "string"
+      toAccountNumber: "string"
+      amount: "number"
+      description: "string"
+    responseSchema:
+      transactionId: "uuid"
+      status:
+        type: "string"
+        enum: ["COMPLETED", "PENDING", "FAILED"]
+      message: "string"
+      timestamp: "date"
+    mockData:
+      status: "COMPLETED"
+      message: "Transfer successful"
+    successRate: 0.95
+    latency:
+      min: 400
+      max: 1200
+
+  - path: "/cards"
+    method: "GET"
+    description: "Get user's cards"
+    auth: true
+    responseSchema:
+      cards:
+        type: "array"
+    mockData:
+      cards:
+        length: 2
+        itemSchema:
+          cardId: "uuid"
+          cardNumber: "string"
+          cardType:
+            type: "string"
+            enum: ["DEBIT", "CREDIT"]
+          expiryMonth: 
+            min: 1
+            max: 12
+          expiryYear:
+            min: 2024
+            max: 2030
+          status: "ACTIVE"
+          limit:
+            min: 50000
+            max: 500000
+    latency:
+      min: 100
+      max: 350

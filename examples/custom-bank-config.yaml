@@ -1,0 +1,145 @@
+# Example: Custom Bank Configuration
+# Copy this file to configs/banks/ and customize as needed
+
+bank:
+  name: "Your Bank Name"
+  code: "YOURBANK"
+  version: "v1"
+  baseUrl: "/api/yourbank/v1"
+  description: "Your custom bank API mock"
+
+# Choose auth type: oauth2, jwt, apikey, basic, or none
+auth:
+  type: "apikey"
+  apiKeyHeader: "X-API-Key"
+  validApiKeys:
+    - "your-test-key-1"
+    - "your-test-key-2"
+
+# Optional: Rate limiting
+rateLimiting:
+  windowMs: 60000    # 1 minute
+  maxRequests: 100   # max requests per window
+
+# Define your endpoints
+endpoints:
+  # Example 1: Simple GET endpoint
+  - path: "/accounts/:accountId"
+    method: "GET"
+    description: "Get account details"
+    auth: true
+    responseSchema:
+      accountId: "string"
+      accountNumber: "accountNumber"
+      holderName: "string"
+      accountType:
+        type: "string"
+        enum: ["SAVINGS", "CURRENT"]
+      balance: "amount"
+      currency: "currency"
+      status: "string"
+    mockData:
+      balance:
+        min: 10000
+        max: 1000000
+      currency: "INR"
+      status: "ACTIVE"
+    latency:
+      min: 100
+      max: 500
+
+  # Example 2: POST endpoint with complex response
+  - path: "/transactions"
+    method: "POST"
+    description: "Create a transaction"
+    auth: true
+    requestSchema:
+      fromAccount: "string"
+      toAccount: "string"
+      amount: "number"
+      description: "string"
+    responseSchema:
+      transactionId: "uuid"
+      status:
+        type: "string"
+        enum: ["SUCCESS", "PENDING", "FAILED"]
+      fromAccount: "string"
+      toAccount: "string"
+      amount: "number"
+      fee: "number"
+      totalAmount: "number"
+      timestamp: "date"
+      confirmationCode: "string"
+    mockData:
+      status: "SUCCESS"
+      fee:
+        min: 0
+        max: 100
+      confirmationCode:
+        type: "sequence"
+        prefix: "CONF"
+    successRate: 0.95  # 95% success rate
+    latency:
+      min: 500
+      max: 2000
+
+  # Example 3: Array response
+  - path: "/transactions/recent"
+    method: "GET"
+    description: "Get recent transactions"
+    auth: true
+    responseSchema:
+      transactions:
+        type: "array"
+      totalCount: "number"
+    mockData:
+      transactions:
+        length: 10
+        itemSchema:
+          id: "uuid"
+          date: "date"
+          description: "string"
+          amount:
+            min: 100
+            max: 50000
+          type:
+            values: ["DEBIT", "CREDIT"]
+          status: "COMPLETED"
+      totalCount: 10
+    latency:
+      min: 200
+      max: 700
+
+  # Example 4: Validation endpoint
+  - path: "/validate/account"
+    method: "POST"
+    description: "Validate account number"
+    auth: true
+    requestSchema:
+      accountNumber: "string"
+      ifscCode: "string"
+    responseSchema:
+      valid: "boolean"
+      accountHolder: "string"
+      accountNumber: "string"
+      bankName: "string"
+    mockData:
+      valid: true
+      bankName: "Your Bank Name"
+    latency:
+      min: 100
+      max: 300
+
+# Optional: Define error scenarios
+errors:
+  - name: "Account Not Found"
+    trigger: "account_id=NOTFOUND"
+    statusCode: 404
+    message: "Account not found"
+    probability: 0.1
+
+  - name: "Insufficient Funds"
+    trigger: "amount>1000000"
+    statusCode: 400
+    message: "Insufficient funds"
+    probability: 0.15

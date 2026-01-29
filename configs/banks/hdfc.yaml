@@ -1,0 +1,129 @@
+bank:
+  name: "HDFC Bank"
+  code: "HDFC"
+  version: "v1"
+  baseUrl: "/api/hdfc/v1"
+  description: "Mock API for HDFC Bank integration testing"
+
+auth:
+  type: "oauth2"
+  tokenEndpoint: "/oauth/token"
+  tokenExpiry: "1h"
+
+rateLimiting:
+  windowMs: 60000
+  maxRequests: 100
+
+endpoints:
+  - path: "/accounts/balance"
+    method: "GET"
+    description: "Get account balance"
+    auth: true
+    responseSchema:
+      accountNumber: "string"
+      accountType: 
+        type: "string"
+        enum: ["SAVINGS", "CURRENT", "FD", "RD"]
+      balance: "number"
+      availableBalance: "number"
+      currency: "string"
+      lastUpdated: "date"
+    mockData:
+      accountNumber:
+        type: "sequence"
+        prefix: "HDFC"
+        start: 1000000000
+      balance:
+        min: 5000
+        max: 500000
+      availableBalance:
+        min: 4000
+        max: 450000
+      currency: "INR"
+    latency:
+      min: 100
+      max: 500
+
+  - path: "/accounts/statement"
+    method: "GET"
+    description: "Get account statement"
+    auth: true
+    responseSchema:
+      accountNumber: "string"
+      fromDate: "date"
+      toDate: "date"
+      transactions:
+        type: "array"
+        itemSchema:
+          transactionId: "string"
+          date: "date"
+          description: "string"
+          amount: "number"
+          type:
+            type: "string"
+            enum: ["DEBIT", "CREDIT"]
+          balance: "number"
+    mockData:
+      transactions:
+        length: 10
+        itemSchema:
+          transactionId:
+            type: "sequence"
+            prefix: "TXN"
+          amount:
+            min: 100
+            max: 50000
+    latency:
+      min: 200
+      max: 800
+
+  - path: "/transfer/fund"
+    method: "POST"
+    description: "Transfer funds between accounts"
+    auth: true
+    requestSchema:
+      fromAccount: "string"
+      toAccount: "string"
+      amount: "number"
+      remarks: "string"
+    responseSchema:
+      transactionId: "string"
+      status: 
+        type: "string"
+        enum: ["SUCCESS", "PENDING", "FAILED"]
+      fromAccount: "string"
+      toAccount: "string"
+      amount: "number"
+      timestamp: "date"
+      referenceNumber: "string"
+    mockData:
+      transactionId:
+        type: "sequence"
+        prefix: "FT"
+      status: "SUCCESS"
+      referenceNumber:
+        generator: "uuid"
+    successRate: 0.95
+    latency:
+      min: 300
+      max: 1000
+
+  - path: "/beneficiary/list"
+    method: "GET"
+    description: "Get list of beneficiaries"
+    auth: true
+    responseSchema:
+      beneficiaries:
+        type: "array"
+    mockData:
+      beneficiaries:
+        length: 5
+        itemSchema:
+          beneficiaryId: "uuid"
+          name: "string"
+          accountNumber: "accountNumber"
+          ifscCode: "ifsc"
+          bankName: "string"
+    latency:
+      min: 150
+      max: 400
